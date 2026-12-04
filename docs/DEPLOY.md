@@ -54,11 +54,11 @@ npm run dev
 1. На [github.com/new](https://github.com/new) създай празно repo (напр. `offbeat`), **без** README/gitignore.
 2. В корена на проекта:
    ```bash
-   git remote add origin https://github.com/<ТВОЯТ-USERNAME>/offbeat.git
+   git remote add origin https://github.com/jivko25/Offbeat.git
    git push -u origin main
    ```
-   (или SSH URL, ако имаш ключ: `git@github.com:<USER>/offbeat.git`)
-3. По желание: `winget install GitHub.cli` → `gh auth login` → `gh repo create offbeat --private --source=. --push`
+   (или SSH: `git@github.com:jivko25/Offbeat.git`)
+3. Remote вече е зададен; след промени: `git push origin main`
 
 Не комитвай `apps/api/.env` / `apps/worker/.env` (в `.gitignore`). Ротирай `YOUTUBE_API_KEY`, ако е споделян в чат.
 
