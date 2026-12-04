@@ -1,4 +1,9 @@
-const WORKER_URL = process.env.WORKER_URL ?? "http://127.0.0.1:3100";
+import { normalizeServiceBaseUrl } from "../lib/baseUrl.js";
+
+const WORKER_URL = normalizeServiceBaseUrl(
+  process.env.WORKER_URL,
+  "http://127.0.0.1:3100",
+);
 const WORKER_API_KEY = process.env.WORKER_API_KEY ?? "dev-key";
 
 export async function workerFetchAudio(

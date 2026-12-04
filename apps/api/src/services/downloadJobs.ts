@@ -1,8 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { DownloadJob } from "@offbeat/shared";
+import { normalizeServiceBaseUrl } from "../lib/baseUrl.js";
 import { workerFetchAudio, workerJobStatus } from "./workerClient.js";
 
-const API_PUBLIC = process.env.API_PUBLIC_URL ?? "http://localhost:3001";
+const API_PUBLIC = normalizeServiceBaseUrl(
+  process.env.API_PUBLIC_URL,
+  "http://localhost:3001",
+);
 
 const jobs = new Map<
   string,
