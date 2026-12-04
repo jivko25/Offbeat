@@ -6,7 +6,9 @@ import Fastify, { type FastifyInstance } from "fastify";
 
 const apiKey = process.env.WORKER_API_KEY ?? "dev-key";
 const enableFetch = process.env.ENABLE_FETCH === "true";
-const dataDir = path.resolve(process.env.WORKER_DATA_DIR ?? "./data");
+const defaultDataDir =
+  process.env.VERCEL === "1" ? "/tmp/offbeat-worker-data" : "./data";
+const dataDir = path.resolve(process.env.WORKER_DATA_DIR ?? defaultDataDir);
 
 type Job = {
   id: string;
