@@ -1,0 +1,5 @@
+{
+  "installCommand": "cd ../.. && pnpm install",
+  "buildCommand": "cd ../.. && pnpm --filter @offbeat/worker build",
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
+}

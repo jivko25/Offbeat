@@ -1,21 +1,45 @@
 import "dotenv/config";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import serverless from "serverless-http";
+import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.js";
 
 process.env.VERCEL = "1";
 
-let handler: ReturnType<typeof serverless> | undefined;
+let appReady: Promise<FastifyInstance> | undefined;
+
+function getApp() {
+  if (!appReady) {
+    appReady = buildApp().then(async (app) => {
+      await app.ready();
+      return app;
+    });
+  }
+  return appReady;
+}
 
 export default async function vercelHandler(
   req: VercelRequest,
   res: VercelResponse,
 ) {
-  if (!handler) {
-    const app = await buildApp();
-    await app.ready();
-    // Fastify server is compatible at runtime; types differ from express Application
-    handler = serverless(app.server as never);
+  try {
+    const app = await getApp();
+    await new Promise<void>((resolve, reject) => {
+      res.on("finish", resolve);
+      res.on("error", reject);
+      app.server.emit(
+        "request",
+        req as unknown as IncomingMessage,
+        res as unknown as ServerResponse,
+      );
+    });
+  } catch (err) {
+    console.error(err);
+    if (!res.headersSent) {
+      res.status(500).json({
+        error: "handler_failed",
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
   }
-  return handler(req, res);
 }
