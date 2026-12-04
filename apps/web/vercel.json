@@ -1,0 +1,6 @@
+{
+  "installCommand": "cd ../.. && pnpm install",
+  "buildCommand": "cd ../.. && pnpm --filter @offbeat/shared build && pnpm --filter @offbeat/api-client build && pnpm --filter @offbeat/web build",
+  "outputDirectory": "dist",
+  "framework": "vite"
+}

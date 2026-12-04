@@ -1,0 +1,154 @@
+import "dotenv/config";
+import { spawn } from "node:child_process";
+import { mkdir, readdir } from "node:fs/promises";
+import path from "node:path";
+import fastifyStatic from "@fastify/static";
+import Fastify from "fastify";
+
+const port = Number(process.env.WORKER_PORT ?? 3100);
+const host = process.env.WORKER_HOST ?? "0.0.0.0";
+const apiKey = process.env.WORKER_API_KEY ?? "dev-key";
+const enableFetch = process.env.ENABLE_FETCH === "true";
+const dataDir = path.resolve(process.env.WORKER_DATA_DIR ?? "./data");
+
+type Job = {
+  id: string;
+  status: "queued" | "downloading" | "completed" | "failed";
+  progress: number;
+  error?: string | null;
+  fileName?: string;
+};
+
+const jobs = new Map<string, Job>();
+
+const app = Fastify({ logger: true });
+
+function auth(request: { headers: { authorization?: string } }): boolean {
+  const h = request.headers.authorization ?? "";
+  return h === `Bearer ${apiKey}`;
+}
+
+app.get("/health", async () => ({
+  ok: true,
+  enableFetch,
+}));
+
+app.post<{ Body: { url: string; format: string; id?: string } }>(
+  "/v1/fetch",
+  async (request, reply) => {
+    if (!auth(request)) return reply.status(401).send({ error: "unauthorized" });
+    if (!enableFetch) {
+      return reply.status(503).send({
+        error: "FETCH_DISABLED",
+        message: "Set ENABLE_FETCH=true (private use only — docs/WORKER.md)",
+      });
+    }
+
+    const workerJobId = request.body.id ?? crypto.randomUUID();
+    const job: Job = {
+      id: workerJobId,
+      status: "queued",
+      progress: 0,
+    };
+    jobs.set(workerJobId, job);
+
+    void runYtDlp(workerJobId, request.body.url).catch((err) => {
+      const j = jobs.get(workerJobId);
+      if (j) {
+        j.status = "failed";
+        j.error = err instanceof Error ? err.message : "fetch_failed";
+      }
+    });
+
+    return { workerJobId };
+  },
+);
+
+app.get<{ Params: { id: string } }>("/v1/jobs/:id", async (request, reply) => {
+  if (!auth(request)) return reply.status(401).send({ error: "unauthorized" });
+  const job = jobs.get(request.params.id);
+  if (!job) return reply.status(404).send({ error: "not_found" });
+
+  return {
+    status: job.status,
+    progress: job.progress,
+    error: job.error ?? null,
+    fileName: job.fileName ?? null,
+  };
+});
+
+async function runYtDlp(jobId: string, url: string) {
+  const job = jobs.get(jobId);
+  if (!job) return;
+
+  await mkdir(dataDir, { recursive: true });
+  job.status = "downloading";
+  job.progress = 10;
+
+  const outTemplate = path.join(dataDir, `${jobId}.%(ext)s`);
+
+  await new Promise<void>((resolve, reject) => {
+    const args = [
+      "-x",
+      "--audio-format",
+      "mp3",
+      "--audio-quality",
+      "0",
+      "-o",
+      outTemplate,
+      "--no-playlist",
+      url,
+    ];
+    const proc = spawn("yt-dlp", args, { stdio: ["ignore", "pipe", "pipe"] });
+
+    proc.stdout.on("data", () => {
+      if (job.progress < 90) job.progress += 5;
+    });
+
+    proc.on("error", (err) => {
+      reject(
+        new Error(
+          err.message.includes("ENOENT")
+            ? "yt-dlp not found in PATH"
+            : err.message,
+        ),
+      );
+    });
+
+    proc.on("close", (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`yt-dlp exited with code ${code}`));
+    });
+  });
+
+  const files = await readdir(dataDir);
+  const match = files.find((f) => f.startsWith(`${jobId}.`));
+  if (!match) {
+    job.status = "failed";
+    job.error = "output_file_missing";
+    return;
+  }
+
+  job.fileName = match;
+  job.status = "completed";
+  job.progress = 100;
+}
+
+await mkdir(dataDir, { recursive: true });
+await app.register(fastifyStatic, {
+  root: dataDir,
+  prefix: "/v1/files/",
+  decorateReply: false,
+});
+
+app.addHook("onRequest", async (request, reply) => {
+  if (!request.url.startsWith("/v1/files/")) return;
+  if (!auth(request)) {
+    return reply.status(401).send({ error: "unauthorized" });
+  }
+});
+
+app.listen({ port, host }).catch((err) => {
+  app.log.error(err);
+  process.exit(1);
+});

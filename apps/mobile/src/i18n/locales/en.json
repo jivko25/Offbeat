@@ -1,0 +1,64 @@
+{
+  "tabs": {
+    "library": "Library",
+    "import": "YouTube",
+    "downloads": "Downloads",
+    "settings": "Settings"
+  },
+  "library": {
+    "onDevice": "On this device",
+    "downloaded": "Downloaded by app",
+    "playlists": "Playlists",
+    "favorites": "Favorites",
+    "search": "Search music…",
+    "empty": "No tracks yet. Scan device music or import files.",
+    "scan": "Scan device music",
+    "scanning": "Scanning…",
+    "scanProgress": "{{count}} tracks indexed",
+    "importFile": "Import file"
+  },
+  "player": {
+    "nowPlaying": "Now playing",
+    "shuffle": "Shuffle",
+    "repeat": "Repeat",
+    "repeatOne": "Repeat one",
+    "queue": "Queue"
+  },
+  "import": {
+    "title": "YouTube",
+    "searchYoutube": "Search YouTube",
+    "songQuery": "Song or artist name",
+    "search": "Search",
+    "download": "Download",
+    "downloadTitle": "Download audio?",
+    "downloadLegal": "Private worker only. You confirm you have the right to save this audio. See Legal & limits.",
+    "downloadDone": "Saved to Library → Downloaded",
+    "downloadError": "Download failed",
+    "downloadProgress": "{{status}} — {{progress}}%",
+    "cancel": "Cancel",
+    "noResults": "No results. Set YOUTUBE_API_KEY on the API server."
+  },
+  "downloads": {
+    "title": "Downloads",
+    "hint": "Search and download from the YouTube tab. Files appear under Library → Downloaded."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "legal": "Legal & limits",
+    "apiUrl": "Backend API URL",
+    "apiUrlHint": "Physical phone: http://YOUR_PC_IP:3001",
+    "save": "Save"
+  },
+  "legal": {
+    "title": "Legal & limits",
+    "youtube": "YouTube: search metadata via API. Full audio download only via your private worker — not an official YouTube export.",
+    "worker": "Private Media Worker: only on your server; you confirm you have rights. yt-dlp not bundled in store builds by default.",
+    "local": "Local files on your phone: fully supported — core of this app.",
+    "ack": "I understand these limits"
+  },
+  "permissions": {
+    "mediaTitle": "Access your music",
+    "mediaBody": "Offbeat needs permission to index audio files already on your device. Files stay in place; we do not upload them."
+  }
+}

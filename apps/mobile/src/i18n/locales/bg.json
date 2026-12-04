@@ -1,0 +1,64 @@
+{
+  "tabs": {
+    "library": "Библиотека",
+    "import": "YouTube",
+    "downloads": "Тегления",
+    "settings": "Настройки"
+  },
+  "library": {
+    "onDevice": "На устройството",
+    "downloaded": "Свалени от приложението",
+    "playlists": "Плейлисти",
+    "favorites": "Любими",
+    "search": "Търси музика…",
+    "empty": "Няма песни. Сканирай устройството или импортирай файлове.",
+    "scan": "Сканирай музика",
+    "scanning": "Сканиране…",
+    "scanProgress": "{{count}} индексирани песни",
+    "importFile": "Импортирай файл"
+  },
+  "player": {
+    "nowPlaying": "Сега свири",
+    "shuffle": "Разбъркване",
+    "repeat": "Повторение",
+    "repeatOne": "Една песен",
+    "queue": "Опашка"
+  },
+  "import": {
+    "title": "YouTube",
+    "searchYoutube": "Търсене в YouTube",
+    "songQuery": "Име на песен или изпълнител",
+    "search": "Търси",
+    "download": "Свали",
+    "downloadTitle": "Да се свали ли аудиото?",
+    "downloadLegal": "Само чрез частен worker. Потвърждаваш, че имаш право да запазиш това аудио. Виж Правни граници.",
+    "downloadDone": "Запазено в Библиотека → Свалени",
+    "downloadError": "Грешка при теглене",
+    "downloadProgress": "{{status}} — {{progress}}%",
+    "cancel": "Отказ",
+    "noResults": "Няма резултати. Настрой YOUTUBE_API_KEY на API сървъра."
+  },
+  "downloads": {
+    "title": "Тегления",
+    "hint": "Търси и сваляй от таб YouTube. Файловете са в Библиотека → Свалени."
+  },
+  "settings": {
+    "title": "Настройки",
+    "language": "Език",
+    "legal": "Правни граници",
+    "apiUrl": "Backend API URL",
+    "apiUrlHint": "Телефон в мрежата: http://IP_НА_PC:3001",
+    "save": "Запази"
+  },
+  "legal": {
+    "title": "Правни граници",
+    "youtube": "YouTube: търсене през API. Пълно аудио само през частен worker — не официален export от YouTube.",
+    "worker": "Частен Media Worker: само на ваш сървър; потвърждавате правата. yt-dlp не е в store build по подразбиране.",
+    "local": "Локални файлове на телефона: напълно поддържани — сърцето на приложението.",
+    "ack": "Разбирам ограниченията"
+  },
+  "permissions": {
+    "mediaTitle": "Достъп до музика",
+    "mediaBody": "Offbeat индексира аудио файлове на устройството. Файловете остават на място; не ги качваме."
+  }
+}

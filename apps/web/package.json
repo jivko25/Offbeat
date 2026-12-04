@@ -1,0 +1,28 @@
+{
+  "name": "@offbeat/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@offbeat/api-client": "workspace:*",
+    "@offbeat/shared": "workspace:*",
+    "@tanstack/react-query": "^5.81.2",
+    "i18next": "^25.2.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-i18next": "^15.5.2"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^4.5.2",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

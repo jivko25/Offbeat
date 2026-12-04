@@ -1,0 +1,15 @@
+node_modules
+dist
+.turbo
+.expo
+*.log
+.env
+.env.local
+.env.*.local
+apps/api/.env
+apps/worker/.env
+apps/worker/data
+apps/mobile/.expo
+**/.vercel
+apps/web/dist
+*.tsbuildinfo

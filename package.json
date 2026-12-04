@@ -1,0 +1,28 @@
+{
+  "name": "offbeat",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n api,worker,web,mobile -c blue,magenta,green,cyan \"npm run dev --prefix apps/api\" \"npm run dev --prefix apps/worker\" \"npm run dev --prefix apps/web\" \"npm run dev --prefix apps/mobile\"",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "node ./node_modules/pnpm/bin/pnpm.cjs exec turbo run test",
+    "mobile": "npm run dev --prefix apps/mobile",
+    "api": "npm run dev --prefix apps/api",
+    "web": "npm run dev --prefix apps/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5",
+    "pnpm": "9.15.0",
+    "turbo": "^2.5.4",
+    "typescript": "^5.8.3"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "pnpm": {
+    "overrides": {
+      "react-dom": "19.2.3"
+    }
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
