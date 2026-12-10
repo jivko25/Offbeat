@@ -12,6 +12,11 @@ const defaultDataDir =
 const dataDir = path.resolve(process.env.WORKER_DATA_DIR ?? defaultDataDir);
 const ytDlpBin = process.env.YT_DLP_PATH ?? "yt-dlp";
 
+/** YouTube needs a JS runtime + EJS scripts (see yt-dlp wiki/EJS). Node is in the Docker image. */
+function ytDlpYoutubeArgs(): string[] {
+  return ["--js-runtimes", "node"];
+}
+
 /** Extra yt-dlp CLI args (YouTube bot checks — see docs/WORKER.md). */
 function ytDlpAuthArgs(): string[] {
   const cookiesFile = getYtDlpCookiesPath();
@@ -50,6 +55,7 @@ async function runYtDlp(jobId: string, url: string) {
 
   await new Promise<void>((resolve, reject) => {
     const args = [
+      ...ytDlpYoutubeArgs(),
       ...ytDlpAuthArgs(),
       "-x",
       "--audio-format",

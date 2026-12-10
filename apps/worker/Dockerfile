@@ -3,7 +3,7 @@ FROM node:22-bookworm-slim
 # GitHub "yt-dlp" is a Python script; slim image has no python → exit 127. Use pip.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ffmpeg ca-certificates python3 python3-pip \
-  && pip3 install --no-cache-dir --break-system-packages yt-dlp \
+  && pip3 install --no-cache-dir --break-system-packages "yt-dlp[default]" \
   && yt-dlp --version \
   && ffmpeg -version | head -1 \
   && rm -rf /var/lib/apt/lists/*

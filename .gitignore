@@ -9,6 +9,8 @@ dist
 apps/api/.env
 apps/worker/.env
 apps/worker/data
+*cookies*.txt
+**/render-YT_DLP_COOKIES_BASE64.txt
 apps/mobile/.expo
 **/.vercel
 apps/web/dist

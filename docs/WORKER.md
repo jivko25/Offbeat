@@ -81,6 +81,8 @@ PowerShell за base64:
 
 Алтернатива: само файл на диск — `YT_DLP_COOKIES_FILE=/data/youtube-cookies.txt` без `YT_DLP_COOKIES`, качен ръчно в `/data`.
 
-**Също помага:** обнови `yt-dlp` (`pip install -U yt-dlp` или `winget upgrade yt-dlp`). Бисквитките изтичат — при повторна грешка експортирай/обнови отново.
+**Също помага:** Docker образът инсталира `yt-dlp[default]` и подава `--js-runtimes node` (YouTube challenge solver). Без това дори с бисквитки `/health` може да показва `youtubeCookies: true`, а тегленето да гърми с „not a bot“.
+
+Обнови `yt-dlp` локално при нужда (`pip install -U "yt-dlp[default]"`). Бисквитките изтичат/се ротират — при повторна грешка експортирай **нов** `cookies.txt` и обнови secret на Render.
 
 Файлът с бисквитки е чувствителен — не го качвай в git.
