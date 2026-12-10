@@ -3,6 +3,7 @@ import { mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance } from "fastify";
+import { getYtDlpCookiesPath, initYoutubeCookies } from "./cookies.js";
 
 const apiKey = process.env.WORKER_API_KEY ?? "dev-key";
 const enableFetch = process.env.ENABLE_FETCH === "true";
@@ -10,6 +11,17 @@ const defaultDataDir =
   process.env.VERCEL === "1" ? "/tmp/offbeat-worker-data" : "./data";
 const dataDir = path.resolve(process.env.WORKER_DATA_DIR ?? defaultDataDir);
 const ytDlpBin = process.env.YT_DLP_PATH ?? "yt-dlp";
+
+/** Extra yt-dlp CLI args (YouTube bot checks — see docs/WORKER.md). */
+function ytDlpAuthArgs(): string[] {
+  const cookiesFile = getYtDlpCookiesPath();
+  if (cookiesFile) return ["--cookies", cookiesFile];
+
+  const browser = process.env.YT_DLP_COOKIES_FROM_BROWSER?.trim();
+  if (browser) return ["--cookies-from-browser", browser];
+
+  return [];
+}
 
 type Job = {
   id: string;
@@ -38,6 +50,7 @@ async function runYtDlp(jobId: string, url: string) {
 
   await new Promise<void>((resolve, reject) => {
     const args = [
+      ...ytDlpAuthArgs(),
       "-x",
       "--audio-format",
       "mp3",
@@ -99,9 +112,12 @@ async function runYtDlp(jobId: string, url: string) {
 export async function buildWorkerApp(): Promise<FastifyInstance> {
   const app = Fastify({ logger: process.env.VERCEL !== "1" });
 
+  await initYoutubeCookies(dataDir);
+
   app.get("/health", async () => ({
     ok: true,
     enableFetch,
+    youtubeCookies: !!getYtDlpCookiesPath(),
   }));
 
   app.post<{ Body: { url: string; format: string; id?: string } }>(

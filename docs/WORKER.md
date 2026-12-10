@@ -44,3 +44,43 @@ Mobile on same Wi‑Fi may download directly to app storage without S3.
 4. Mobile може да остане на `https://api-nine-puce-94.vercel.app`
 
 След успешен download файлът се пази на **телефона**; на worker остава само временен файл за прехвърляне.
+
+## YouTube: „Sign in to confirm you're not a bot“
+
+**Причина:** YouTube отхвърля анонимни заявки от `yt-dlp` и иска сесия (бисквитки) от логнат акаунт в браузър.
+
+**Решение (локален worker на Windows):** в `apps/worker/.env` добави (избери браузъра, в който си влязъл в YouTube):
+
+```env
+YT_DLP_COOKIES_FROM_BROWSER=chrome
+```
+
+Други стойности: `edge`, `firefox`, `brave`. Рестартирай worker-а.
+
+Тест от терминал (същият URL):
+
+```bash
+yt-dlp --cookies-from-browser chrome -x --audio-format mp3 "https://www.youtube.com/watch?v=cmzOeZ31kcQ"
+```
+
+**Решение (Render / Docker / VPS):** експортирай Netscape `cookies.txt` ([yt-dlp wiki — Exporting YouTube cookies](https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies)).
+
+На **Render** (препоръчано — без Shell):
+
+1. Env `WORKER_DATA_DIR=/data` (+ persistent disk на `/data`, по желание)
+2. Env `YT_DLP_COOKIES_FILE=/data/youtube-cookies.txt`
+3. Secret env **`YT_DLP_COOKIES`** = целото съдържание на `cookies.txt` (copy-paste)
+   - или **`YT_DLP_COOKIES_BASE64`** = base64 на файла (по-лесно за дълги редове)
+4. Redeploy worker. Провери `GET /health` → `"youtubeCookies": true`
+
+PowerShell за base64:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes(".\youtube-cookies.txt"))
+```
+
+Алтернатива: само файл на диск — `YT_DLP_COOKIES_FILE=/data/youtube-cookies.txt` без `YT_DLP_COOKIES`, качен ръчно в `/data`.
+
+**Също помага:** обнови `yt-dlp` (`pip install -U yt-dlp` или `winget upgrade yt-dlp`). Бисквитките изтичат — при повторна грешка експортирай/обнови отново.
+
+Файлът с бисквитки е чувствителен — не го качвай в git.
