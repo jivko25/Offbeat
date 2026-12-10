@@ -6,6 +6,7 @@ RUN apt-get update \
   && curl -fsSL https://deno.land/install.sh | sh -s v2.3.3 \
   && ln -s /root/.deno/bin/deno /usr/local/bin/deno \
   && pip3 install --no-cache-dir --break-system-packages "yt-dlp[default]" \
+  && pip3 install --no-cache-dir --break-system-packages --upgrade "yt-dlp[default]" \
   && deno --version \
   && yt-dlp --version \
   && ffmpeg -version | head -1 \

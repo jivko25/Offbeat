@@ -29,12 +29,6 @@ function ytDlpYoutubeArgs(): string[] {
   const extra = process.env.YT_DLP_EXTRACTOR_ARGS?.trim();
   if (extra) {
     args.push("--extractor-args", extra);
-  } else if (getYtDlpCookiesPath()) {
-    // Datacenter IPs: try clients that work with logged-in cookies (avoid tv_embedded — unsupported on some yt-dlp builds).
-    args.push(
-      "--extractor-args",
-      "youtube:player_client=web,mweb,android",
-    );
   }
   return args;
 }
