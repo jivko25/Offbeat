@@ -2,8 +2,11 @@ FROM node:22-bookworm-slim
 
 # GitHub "yt-dlp" is a Python script; slim image has no python → exit 127. Use pip.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg ca-certificates python3 python3-pip \
+  && apt-get install -y --no-install-recommends ffmpeg ca-certificates python3 python3-pip curl unzip \
+  && curl -fsSL https://deno.land/install.sh | sh -s v2.3.3 \
+  && ln -s /root/.deno/bin/deno /usr/local/bin/deno \
   && pip3 install --no-cache-dir --break-system-packages "yt-dlp[default]" \
+  && deno --version \
   && yt-dlp --version \
   && ffmpeg -version | head -1 \
   && rm -rf /var/lib/apt/lists/*

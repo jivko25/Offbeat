@@ -65,13 +65,19 @@ yt-dlp --cookies-from-browser chrome -x --audio-format mp3 "https://www.youtube.
 
 **Решение (Render / Docker / VPS):** експортирай Netscape `cookies.txt` ([yt-dlp wiki — Exporting YouTube cookies](https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies)).
 
+**Проверка:** файлът трябва да има `LOGIN_INFO` или `__Secure-1PSID`. Без това си **не** влязъл в export-а. `/health` → `youtubeCookiesLoggedIn: true`.
+
+**Export без бърза ротация:** само **Incognito** → login → пусни клип → export → **затвори прозореца** → качи на Render.
+
+**Datacenter (Render):** YouTube често блокира облачен IP дори с добри бисквитки. Тогава worker на **домашен ПК** + tunnel е по-стабилно.
+
 На **Render** (препоръчано — без Shell):
 
 1. Env `WORKER_DATA_DIR=/data` (+ persistent disk на `/data`, по желание)
 2. Env `YT_DLP_COOKIES_FILE=/data/youtube-cookies.txt`
 3. Secret env **`YT_DLP_COOKIES`** = целото съдържание на `cookies.txt` (copy-paste)
    - или **`YT_DLP_COOKIES_BASE64`** = base64 на файла (по-лесно за дълги редове)
-4. Redeploy worker. Провери `GET /health` → `"youtubeCookies": true`
+4. Redeploy worker. Провери `GET /health` → `youtubeCookies` и **`youtubeCookiesLoggedIn`: true**
 
 PowerShell за base64:
 
@@ -81,7 +87,7 @@ PowerShell за base64:
 
 Алтернатива: само файл на диск — `YT_DLP_COOKIES_FILE=/data/youtube-cookies.txt` без `YT_DLP_COOKIES`, качен ръчно в `/data`.
 
-**Също помага:** Docker образът инсталира `yt-dlp[default]` и подава `--js-runtimes node` (YouTube challenge solver). Без това дори с бисквитки `/health` може да показва `youtubeCookies: true`, а тегленето да гърми с „not a bot“.
+**Също помага:** Docker образът инсталира `yt-dlp[default]` + **deno** и подава `--js-runtimes deno` (YouTube challenge solver).
 
 Обнови `yt-dlp` локално при нужда (`pip install -U "yt-dlp[default]"`). Бисквитките изтичат/се ротират — при повторна грешка експортирай **нов** `cookies.txt` и обнови secret на Render.
 

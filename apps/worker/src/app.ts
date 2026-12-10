@@ -3,7 +3,11 @@ import { mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance } from "fastify";
-import { getYtDlpCookiesPath, initYoutubeCookies } from "./cookies.js";
+import {
+  getYtDlpCookiesPath,
+  initYoutubeCookies,
+  youtubeCookiesLookLoggedIn,
+} from "./cookies.js";
 
 const apiKey = process.env.WORKER_API_KEY ?? "dev-key";
 const enableFetch = process.env.ENABLE_FETCH === "true";
@@ -12,9 +16,21 @@ const defaultDataDir =
 const dataDir = path.resolve(process.env.WORKER_DATA_DIR ?? defaultDataDir);
 const ytDlpBin = process.env.YT_DLP_PATH ?? "yt-dlp";
 
-/** YouTube needs a JS runtime + EJS scripts (see yt-dlp wiki/EJS). Node is in the Docker image. */
+/** YouTube needs a JS runtime + EJS scripts (see yt-dlp wiki/EJS). */
 function ytDlpYoutubeArgs(): string[] {
-  return ["--js-runtimes", "node"];
+  const args = ["--js-runtimes", "deno"];
+  const po = process.env.YT_DLP_PO_TOKEN?.trim();
+  if (po) {
+    args.push(
+      "--extractor-args",
+      `youtube:player-client=web;po_token=web+${po}`,
+    );
+  }
+  const extra = process.env.YT_DLP_EXTRACTOR_ARGS?.trim();
+  if (extra) {
+    args.push("--extractor-args", extra);
+  }
+  return args;
 }
 
 /** Extra yt-dlp CLI args (YouTube bot checks — see docs/WORKER.md). */
@@ -124,6 +140,7 @@ export async function buildWorkerApp(): Promise<FastifyInstance> {
     ok: true,
     enableFetch,
     youtubeCookies: !!getYtDlpCookiesPath(),
+    youtubeCookiesLoggedIn: youtubeCookiesLookLoggedIn(),
   }));
 
   app.post<{ Body: { url: string; format: string; id?: string } }>(
