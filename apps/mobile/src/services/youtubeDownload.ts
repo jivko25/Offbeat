@@ -7,8 +7,12 @@ import {
 import * as FileSystem from "expo-file-system/legacy";
 import { getApiBaseUrl } from "../config/api";
 import { upsertTrack } from "../db/database";
+import {
+  exportAudioToMediaLibrary,
+  safeAudioFileName,
+} from "./mediaExport";
 
-const FETCH_MS = 15_000;
+const FETCH_MS = 45_000;
 
 async function fetchWithTimeout(
   input: string,
@@ -83,13 +87,15 @@ export async function saveDownloadToLibrary(
 
   const dir = `${FileSystem.documentDirectory}downloads/`;
   await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
-  const safeName = `${videoId}.mp3`;
+  const safeName = safeAudioFileName(job.title ?? videoId, videoId);
   const localUri = dir + safeName;
 
   const { uri, status } = await FileSystem.downloadAsync(fileUrl, localUri);
   if (status < 200 || status >= 300) {
     throw new Error(`file_download_failed:${status}`);
   }
+
+  const contentUri = await exportAudioToMediaLibrary(uri);
 
   const info = await FileSystem.getInfoAsync(uri);
   const id = `yt_${videoId}`;
@@ -102,7 +108,7 @@ export async function saveDownloadToLibrary(
     duration_ms: null,
     file_size: info.exists && "size" in info ? info.size : null,
     uri,
-    content_uri: null,
+    content_uri: contentUri,
     date_added: Date.now(),
     skip_reason: null,
   });
@@ -116,7 +122,7 @@ export async function downloadYoutubeVideo(
   let job = await startDownload(item.videoId, item.title);
   onProgress?.(job);
 
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 150; i++) {
     if (job.status === "completed") {
       return saveDownloadToLibrary(job, item.videoId, item.channelTitle);
     }

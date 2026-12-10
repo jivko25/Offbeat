@@ -5,8 +5,11 @@ import {
   youtubeSearchQuerySchema,
   youtubeSearchResponseSchema,
 } from "@offbeat/shared";
-import { getJob, getJobFileName, startYoutubeDownload } from "../services/downloadJobs.js";
-import { workerStreamFile } from "../services/workerClient.js";
+import {
+  resolveDownloadJob,
+  startYoutubeDownload,
+  streamCompletedJobFile,
+} from "../services/downloadJobs.js";
 import { searchYoutubeVideos } from "../services/youtubeApi.js";
 
 export async function registerYoutubeRoutes(app: FastifyInstance) {
@@ -44,7 +47,7 @@ export async function registerYoutubeRoutes(app: FastifyInstance) {
 
   app.get("/downloads/:id", async (request, reply) => {
     const { id } = request.params as { id: string };
-    const job = getJob(id);
+    const job = await resolveDownloadJob(id);
     if (!job) {
       return reply.status(404).send({ error: "not_found" });
     }
@@ -53,12 +56,10 @@ export async function registerYoutubeRoutes(app: FastifyInstance) {
 
   app.get("/downloads/:id/file", async (request, reply) => {
     const { id } = request.params as { id: string };
-    const job = getJob(id);
-    const fileName = getJobFileName(id);
-    if (!job || job.status !== "completed" || !fileName) {
+    const fileRes = await streamCompletedJobFile(id);
+    if (!fileRes) {
       return reply.status(404).send({ error: "not_ready" });
     }
-    const fileRes = await workerStreamFile(fileName);
     const buf = Buffer.from(await fileRes.arrayBuffer());
   return reply
       .header("content-type", fileRes.headers.get("content-type") ?? "audio/mpeg")

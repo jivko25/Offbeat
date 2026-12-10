@@ -1,24 +1,73 @@
 import { randomUUID } from "node:crypto";
 import type { DownloadJob } from "@offbeat/shared";
 import { normalizeServiceBaseUrl } from "../lib/baseUrl.js";
-import { workerFetchAudio, workerJobStatus } from "./workerClient.js";
+import {
+  workerFetchAudio,
+  workerJobStatus,
+  workerStreamFile,
+} from "./workerClient.js";
 
 const API_PUBLIC = normalizeServiceBaseUrl(
   process.env.API_PUBLIC_URL,
   "http://localhost:3001",
 );
 
-const jobs = new Map<
-  string,
-  DownloadJob & { workerJobId?: string; workerFileName?: string }
->();
+/** Title fallback when polling crosses serverless instances (stateless worker proxy). */
+const jobTitle = new Map<string, string>();
 
 export function getJob(id: string): DownloadJob | undefined {
-  return jobs.get(id);
+  const title = jobTitle.get(id);
+  if (!title) return undefined;
+  return {
+    id,
+    status: "queued",
+    progress: 0,
+    title,
+    error: null,
+    downloadUrl: null,
+  };
 }
 
-export function getJobFileName(id: string): string | undefined {
-  return jobs.get(id)?.workerFileName;
+export async function resolveDownloadJob(
+  id: string,
+): Promise<DownloadJob | undefined> {
+  const title = jobTitle.get(id) ?? id;
+
+  try {
+    const st = await workerJobStatus(id);
+    const status =
+      st.status === "completed" ||
+      st.status === "failed" ||
+      st.status === "downloading" ||
+      st.status === "queued"
+        ? st.status
+        : "downloading";
+
+    return {
+      id,
+      status,
+      progress: st.progress,
+      error: st.error ?? null,
+      title,
+      downloadUrl:
+        status === "completed" && st.fileName
+          ? `${API_PUBLIC}/downloads/${id}/file`
+          : null,
+    };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "worker_status_failed";
+    if (jobTitle.has(id)) {
+      return {
+        id,
+        status: "failed",
+        progress: 0,
+        error: msg,
+        title,
+        downloadUrl: null,
+      };
+    }
+    return undefined;
+  }
 }
 
 export async function startYoutubeDownload(
@@ -26,49 +75,36 @@ export async function startYoutubeDownload(
   title?: string,
 ): Promise<DownloadJob> {
   const id = randomUUID();
-  const job: DownloadJob & { workerJobId?: string; workerFileName?: string } = {
+  const displayTitle = title ?? videoId;
+  jobTitle.set(id, displayTitle);
+
+  const job: DownloadJob = {
     id,
     status: "queued",
     progress: 0,
-    title: title ?? videoId,
+    title: displayTitle,
     error: null,
     downloadUrl: null,
   };
-  jobs.set(id, job);
 
   const url = `https://www.youtube.com/watch?v=${videoId}`;
 
-  void (async () => {
-    try {
-      job.status = "downloading";
-      job.progress = 5;
-      const { workerJobId } = await workerFetchAudio(url, id);
-      job.workerJobId = workerJobId;
-
-      for (let i = 0; i < 120; i++) {
-        await new Promise((r) => setTimeout(r, 2000));
-        const st = await workerJobStatus(workerJobId);
-        job.progress = st.progress;
-        if (st.status === "failed") {
-          job.status = "failed";
-          job.error = st.error ?? "Worker failed";
-          return;
-        }
-        if (st.status === "completed" && st.fileName) {
-          job.status = "completed";
-          job.progress = 100;
-          job.workerFileName = st.fileName;
-          job.downloadUrl = `${API_PUBLIC}/downloads/${id}/file`;
-          return;
-        }
-      }
-      job.status = "failed";
-      job.error = "Timeout waiting for worker";
-    } catch (e) {
-      job.status = "failed";
-      job.error = e instanceof Error ? e.message : "Unknown error";
-    }
-  })();
+  try {
+    await workerFetchAudio(url, id);
+    job.status = "downloading";
+    job.progress = 5;
+  } catch (e) {
+    job.status = "failed";
+    job.error = e instanceof Error ? e.message : "Unknown error";
+  }
 
   return job;
+}
+
+export async function streamCompletedJobFile(
+  id: string,
+): Promise<Response | null> {
+  const st = await workerJobStatus(id);
+  if (st.status !== "completed" || !st.fileName) return null;
+  return workerStreamFile(st.fileName);
 }
