@@ -8,10 +8,10 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY package.json tsconfig.json ./
+COPY package.json tsconfig.docker.json ./
 COPY src ./src
 
-RUN npm install && npm run build
+RUN npm install && npm run build:docker
 
 ENV WORKER_HOST=0.0.0.0
 ENV WORKER_PORT=3100
