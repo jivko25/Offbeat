@@ -30,10 +30,10 @@ function ytDlpYoutubeArgs(): string[] {
   if (extra) {
     args.push("--extractor-args", extra);
   } else if (getYtDlpCookiesPath()) {
-    // Datacenter IPs: alternate clients often work better with session cookies.
+    // Datacenter IPs: try clients that work with logged-in cookies (avoid tv_embedded — unsupported on some yt-dlp builds).
     args.push(
       "--extractor-args",
-      "youtube:player_client=tv_embedded,web,mweb",
+      "youtube:player_client=web,mweb,android",
     );
   }
   return args;
