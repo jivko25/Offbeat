@@ -47,7 +47,7 @@
     "language": "Language",
     "legal": "Legal & limits",
     "apiUrl": "Backend API URL",
-    "apiUrlHint": "Physical phone: http://YOUR_PC_IP:3001",
+    "apiUrlHint": "Default: production API. Local dev: http://YOUR_PC_IP:3001 (Save)",
     "save": "Save"
   },
   "legal": {

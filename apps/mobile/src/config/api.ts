@@ -1,16 +1,17 @@
-import { Platform } from "react-native";
 import { getAppMeta } from "../db/database";
 
 const META_KEY = "api_base_url";
 
+/** Deployed API — override via `apps/mobile/.env` or Settings. */
+export const PRODUCTION_API_BASE_URL =
+  "https://api-nine-puce-94.vercel.app";
+
 export function defaultApiBaseUrl(): string {
-  if (process.env.EXPO_PUBLIC_API_URL) {
-    return process.env.EXPO_PUBLIC_API_URL;
+  const fromEnv = process.env.EXPO_PUBLIC_API_URL?.trim();
+  if (fromEnv) {
+    return fromEnv.replace(/\/$/, "");
   }
-  if (Platform.OS === "android") {
-    return "http://10.0.2.2:3001";
-  }
-  return "http://localhost:3001";
+  return PRODUCTION_API_BASE_URL;
 }
 
 export async function getApiBaseUrl(): Promise<string> {

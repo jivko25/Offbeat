@@ -47,7 +47,7 @@
     "language": "Език",
     "legal": "Правни граници",
     "apiUrl": "Backend API URL",
-    "apiUrlHint": "Телефон в мрежата: http://IP_НА_PC:3001",
+    "apiUrlHint": "По подразбиране: production API. Локално: http://IP_НА_PC:3001 (след Запази)",
     "save": "Запази"
   },
   "legal": {
