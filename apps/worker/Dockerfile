@@ -1,10 +1,11 @@
 FROM node:22-bookworm-slim
 
+# GitHub "yt-dlp" is a Python script; slim image has no python → exit 127. Use pip.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg ca-certificates curl \
-  && curl -fsSL https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
-    -o /usr/local/bin/yt-dlp \
-  && chmod a+rx /usr/local/bin/yt-dlp \
+  && apt-get install -y --no-install-recommends ffmpeg ca-certificates python3 python3-pip \
+  && pip3 install --no-cache-dir --break-system-packages yt-dlp \
+  && yt-dlp --version \
+  && ffmpeg -version | head -1 \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

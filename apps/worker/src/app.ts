@@ -9,6 +9,7 @@ const enableFetch = process.env.ENABLE_FETCH === "true";
 const defaultDataDir =
   process.env.VERCEL === "1" ? "/tmp/offbeat-worker-data" : "./data";
 const dataDir = path.resolve(process.env.WORKER_DATA_DIR ?? defaultDataDir);
+const ytDlpBin = process.env.YT_DLP_PATH ?? "yt-dlp";
 
 type Job = {
   id: string;
@@ -47,10 +48,14 @@ async function runYtDlp(jobId: string, url: string) {
       "--no-playlist",
       url,
     ];
-    const proc = spawn("yt-dlp", args, { stdio: ["ignore", "pipe", "pipe"] });
+    let stderr = "";
+    const proc = spawn(ytDlpBin, args, { stdio: ["ignore", "pipe", "pipe"] });
 
     proc.stdout.on("data", () => {
       if (job.progress < 90) job.progress += 5;
+    });
+    proc.stderr.on("data", (chunk: Buffer) => {
+      stderr += chunk.toString();
     });
 
     proc.on("error", (err) => {
@@ -65,7 +70,16 @@ async function runYtDlp(jobId: string, url: string) {
 
     proc.on("close", (code) => {
       if (code === 0) resolve();
-      else reject(new Error(`yt-dlp exited with code ${code}`));
+      const tail = stderr.trim().slice(-400);
+      const hint =
+        code === 127
+          ? " (command not found — rebuild Docker image with python3+yt-dlp)"
+          : "";
+      reject(
+        new Error(
+          `yt-dlp exited with code ${code}${hint}${tail ? `: ${tail}` : ""}`,
+        ),
+      );
     });
   });
 
